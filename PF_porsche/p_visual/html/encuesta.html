@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Encuesta - Porsche Web</title>
+  <link rel="stylesheet" href="../css/encuesta.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+</head>
+
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="home.html">
+      <img src="../html/img/logo_porsche.png" alt="Logo Porsche" style="max-height: 50px;" />
+      <span class="ms-2">Porsche Web</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarHeader">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarHeader">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="home.html">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link" href="historia.html">Historia</a></li>
+        <li class="nav-item"><a class="nav-link" href="modelos.html">Modelos</a></li>
+        <li class="nav-item"><a class="nav-link active" href="encuesta.html">Encuesta</a></li>
+        <li class="nav-item"><a class="nav-link" href="login.html">Iniciar sesión</a></li>
+        <li class="nav-item"><a class="nav-link" href="register.html">Registrarse</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="form-container my-5" style="max-width:500px; margin:auto;">
+  <h1 class="text-center mb-4" style="color:#b30000; font-weight:bold;">Encuesta Porsche</h1>
+  <form id="encuestaForm" class="mb-2">
+    <div class="mb-3">
+      <label for="nombre" class="form-label">Nombre</label>
+      <input type="text" class="form-control" id="nombre" name="nombre" required />
+    </div>
+    <div class="mb-3">
+      <label for="modelo" class="form-label">Modelo favorito</label>
+      <select class="form-select" id="modelo" name="modelo" required>
+        <option value="">Selecciona un modelo</option>
+        <option>Porsche 911</option>
+        <option>Porsche Cayenne</option>
+        <option>Porsche Taycan</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label for="opinion" class="form-label">¿Por qué te gusta?</label>
+      <textarea class="form-control" id="opinion" name="opinion" rows="3" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Enviar encuesta</button>
+  </form>
+  <div id="edit-encuesta-form-container" style="display:none;">
+    <form id="edit-encuesta-form" class="card card-body">
+      <h5 class="mb-3">Editar Encuesta</h5>
+      <input type="hidden" id="edit-id" />
+      <div class="mb-2">
+        <label for="edit-nombre" class="form-label">Nombre</label>
+        <input type="text" class="form-control" id="edit-nombre" required />
+      </div>
+      <div class="mb-2">
+        <label for="edit-modelo" class="form-label">Modelo favorito</label>
+        <select class="form-select" id="edit-modelo" required>
+          <option>Porsche 911</option>
+          <option>Porsche Cayenne</option>
+          <option>Porsche Taycan</option>
+        </select>
+      </div>
+      <div class="mb-2">
+        <label for="edit-opinion" class="form-label">¿Por qué te gusta?</label>
+        <textarea class="form-control" id="edit-opinion" rows="3" required></textarea>
+      </div>
+      <div class="d-flex justify-content-between mt-2">
+        <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="cancelarEditar()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+  <h4 class="text-center mt-4">Respuestas recientes</h4>
+  <div id="lista-encuestas"></div>
+</main>
+
+<script>
+document.querySelector("#encuestaForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const nombre = document.getElementById("nombre").value.trim();
+  const modelo = document.getElementById("modelo").value.trim();
+  const opinion = document.getElementById("opinion").value.trim();
+
+  if (!nombre || !modelo || !opinion) {
+    alert("Debes completar todos los campos.");
+    return;
+  }
+  if (opinion.length < 6) {
+    alert("La opinión debe tener al menos 6 caracteres.");
+    return;
+  }
+
+  try {
+    const resp = await fetch("http://localhost:3000/encuesta", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombre, modelo, opinion })
+    });
+
+    if (resp.ok) {
+      alert("¡Encuesta guardada!");
+      document.getElementById("encuestaForm").reset();
+      cargarEncuestas();
+    } else {
+      alert("Error al guardar encuesta.");
+    }
+  } catch (error) {
+    alert("Error de conexión con el servidor.");
+  }
+});
+
+async function cargarEncuestas() {
+  const res = await fetch('http://localhost:3000/encuestas');
+  const encuestas = await res.json();
+  const lista = document.getElementById('lista-encuestas');
+  lista.innerHTML = '';
+  encuestas.forEach(encuesta => {
+    const div = document.createElement('div');
+    div.className = "card mb-3 shadow-sm";
+    div.innerHTML = `
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+          <div>
+            <h5 class="card-title mb-1">${encuesta.nombre}</h5>
+            <h6 class="card-subtitle text-muted mb-2 mb-md-0">
+              Modelo: ${encuesta.modelo}
+            </h6>
+          </div>
+          <div class="d-flex gap-2 mt-2 mt-md-0">
+            <button onclick="editarEncuestaPrompt(${encuesta.id})" class="btn btn-secondary btn-sm btn-space">Editar</button>
+            <button onclick="borrarEncuesta(${encuesta.id})" class="btn btn-danger btn-sm btn-space">Borrar</button>
+          </div>
+        </div>
+        <p class="card-text mt-2" id="opinion-${encuesta.id}">${encuesta.opinion}</p>
+      </div>
+    `;
+    lista.appendChild(div);
+  });
+}
+
+async function borrarEncuesta(id) {
+  if (!confirm('¿Seguro de borrar esta encuesta?')) return;
+  await fetch(`http://localhost:3000/encuesta/${id}`, { method: 'DELETE' });
+  cargarEncuestas();
+}
+
+// formulario de edición
+async function editarEncuestaPrompt(id) {
+  const res = await fetch('http://localhost:3000/encuestas');
+  const encuestas = await res.json();
+  const encuesta = encuestas.find(e => e.id === id);
+  if (!encuesta) return alert("Encuesta no encontrada");
+
+  document.getElementById("edit-id").value = encuesta.id;
+  document.getElementById("edit-nombre").value = encuesta.nombre;
+  document.getElementById("edit-modelo").value = encuesta.modelo;
+  document.getElementById("edit-opinion").value = encuesta.opinion;
+
+  document.getElementById("edit-encuesta-form-container").style.display = "block";
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// Guardar edición desde el formulario
+document.getElementById("edit-encuesta-form").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const id = document.getElementById("edit-id").value;
+  const nombre = document.getElementById("edit-nombre").value.trim();
+  const modelo = document.getElementById("edit-modelo").value.trim();
+  const opinion = document.getElementById("edit-opinion").value.trim();
+  if (!nombre || !modelo || !opinion) {
+    alert('No puede haber campos vacíos.');
+    return;
+  }
+  await fetch(`http://localhost:3000/encuesta/${id}`, {
+    method: 'PUT',
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nombre, modelo, opinion })
+  });
+  document.getElementById("edit-encuesta-form-container").style.display = "none";
+  cargarEncuestas();
+});
+
+function cancelarEditar() {
+  document.getElementById("edit-encuesta-form-container").style.display = "none";
+}
+
+cargarEncuestas();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

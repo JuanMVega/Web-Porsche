@@ -1,0 +1,52 @@
+body {
+  background-color: #f5f5f5;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  color: #333;
+}
+.login-container {
+  max-width: 380px;
+  margin: 4rem auto;
+  padding: 2.4rem 2rem 1.8rem 2rem;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.13);
+}
+.porsche-logo {
+  width: 80px;
+  display: block;
+  margin: 0 auto 1.4rem auto;
+}
+h2 {
+  text-align: center;
+  margin-bottom: 2rem;
+  color: #B71C1C;
+  font-size: 1.6rem;
+  font-weight: bold;
+}
+.form-label { font-size: 1rem; font-weight: 600; }
+.form-control {
+  border-radius: 7px;
+  font-size: 1.03rem;
+  margin-bottom: 1.2rem;
+  padding: 0.73rem 1rem;
+  border: 1px solid #bbb;
+  box-shadow: none;
+  transition: border-color .2s;
+}
+.form-control:focus { border-color: #B71C1C; outline: none; }
+.btn-primary {
+  background-color: #B71C1C;
+  border-color: #B71C1C;
+  font-size: 1.05rem;
+  font-weight: bold;
+  padding: 0.8rem 0;
+  border-radius: 8px;
+}
+@media (max-width: 600px) {
+  .login-container {
+    max-width: 97vw;
+    padding: 1rem 0.2rem;
+  }
+  h2 { font-size: 1.1rem; }
+}
